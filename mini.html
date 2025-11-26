@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Password Strength Tester</title>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #001a00, #003300, #004d00);
+      color: #eee;
+      transition: 0.4s ease;
+    }
+
+    /* Blue Theme */
+    body.blue {
+      background: linear-gradient(135deg, #0d1b2a, #1b263b, #415a77);
+      color: #e0e0e0;
+    }
+    body.blue .container {
+      background: rgba(20, 30, 50, 0.9);
+      border: 1px solid rgba(150, 200, 255, 0.4);
+      box-shadow: 0 0 25px rgba(150, 200, 255, 0.4);
+    }
+    body.blue h2 {
+      color: #90e0ef;
+      text-shadow: 0 0 6px #90e0ef;
+    }
+    body.blue input {
+      background: #0a1a2f;
+      border: 1px solid #90e0ef;
+      color: #90e0ef;
+    }
+    body.blue .toggle-password,
+    body.blue .copy-btn {
+      color: #90e0ef;
+    }
+    body.blue .guidelines h3,
+    body.blue td:first-child {
+      color: #90e0ef;
+    }
+
+    /* Main Container */
+    .container {
+      background: rgba(5, 20, 5, 0.95);
+      padding: 30px;
+      border-radius: 15px;
+      width: 380px;
+      text-align: center;
+      border: 1px solid rgba(0, 255, 100, 0.3);
+      box-shadow: 0px 0px 25px rgba(0, 255, 100, 0.5);
+      transition: 0.4s ease;
+    }
+
+    h2 {
+      color: #0f0;
+      margin-bottom: 15px;
+      font-size: 22px;
+      text-shadow: 0 0 6px #0f0;
+    }
+
+    .input-wrapper {
+      position: relative;
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 40px 12px 12px;
+      border-radius: 8px;
+      border: 1px solid #0f0;
+      background: #111;
+      color: #0f0;
+      font-size: 16px;
+      box-sizing: border-box;
+      transition: 0.4s;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #0f0;
+      font-size: 18px;
+    }
+
+    .copy-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 18px;
+      color: #0f0;
+    }
+
+    .theme-btn {
+      margin-bottom: 15px;
+      background: #0f0;
+      color: #000;
+      padding: 7px 15px;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .strength-meter {
+      width: 100%;
+      height: 10px;
+      background: #222;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .strength-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 5px;
+      transition: width 0.3s ease-in-out;
+    }
+
+    .weak { background: #e74c3c; }
+    .medium { background: #f39c12; }
+    .strong { background: #0f0; }
+
+    #breach-status {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #f33;
+    }
+
+    #strength-text {
+      font-weight: bold;
+      color: #0f0;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .guidelines {
+      margin-top: 15px;
+      text-align: left;
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    .guidelines h3 {
+      font-size: 14px;
+      color: #0f0;
+      margin-bottom: 8px;
+      text-shadow: 0 0 5px #0f0;
+    }
+
+    .guidelines table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .guidelines td {
+      padding: 6px;
+      border: 1px solid rgba(0, 255, 100, 0.3);
+    }
+
+    .guidelines td:first-child {
+      font-weight: bold;
+      color: #0f0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <button class="theme-btn" onclick="toggleTheme()">Switch Theme</button>
+
+    <h2>🔐 Password Strength Tester</h2>
+
+    <div class="input-wrapper">
+      <input type="password" id="password" placeholder="Enter your password" oninput="checkStrength()" />
+      
+      <span class="toggle-password" onclick="togglePassword()">👁️</span>
+      <span class="copy-btn" onclick="copyPassword()">📋</span>
+    </div>
+
+    <div class="strength-meter">
+      <div id="strength-bar" class="strength-meter-fill"></div>
+    </div>
+
+    <div id="strength-text">Strength: </div>
+    <div id="breach-status"></div>
+
+    <div class="guidelines">
+      <h3>✅ Strong Password Checklist</h3>
+      <table>
+        <tr><td>Length</td><td>At least 10+ characters</td></tr>
+        <tr><td>Uppercase</td><td>Include A–Z letters</td></tr>
+        <tr><td>Lowercase</td><td>Include a–z letters</td></tr>
+        <tr><td>Numbers</td><td>Use digits (0–9)</td></tr>
+        <tr><td>Symbols</td><td>Add special characters (!, @, #, $...)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function checkStrength() {
+      const password = document.getElementById("password").value;
+      const bar = document.getElementById("strength-bar");
+      const text = document.getElementById("strength-text");
+      const breach = document.getElementById("breach-status");
+
+      let strength = 0;
+
+      if (password.length > 6) strength++;
+      if (password.length >= 10) strength++;
+      if (/[A-Z]/.test(password)) strength++;
+      if (/[0-9]/.test(password)) strength++;
+      if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+      bar.className = "strength-meter-fill";
+
+      if (strength <= 2) {
+        bar.style.width = "30%";
+        bar.classList.add("weak");
+        text.textContent = "Strength: Weak ❌";
+      } 
+      else if (strength <= 4) {
+        bar.style.width = "60%";
+        bar.classList.add("medium");
+        text.textContent = "Strength: Medium ⚠️";
+      } 
+      else {
+        bar.style.width = "100%";
+        bar.classList.add("strong");
+        text.textContent = "Strength: Strong ✅";
+      }
+
+      // BREACH SIMULATION
+      const commonPasswords = ["123456", "password", "qwerty", "111111", "abc123"];
+
+      if (commonPasswords.includes(password)) {
+        breach.textContent = "⚠️ This password was found in breach databases!";
+        breach.style.color = "#ff4444";
+      } else if (password.length > 0) {
+        breach.textContent = "✔️ No known breaches found.";
+        breach.style.color = "#0f0";
+      } else {
+        breach.textContent = "";
+      }
+    }
+
+    function togglePassword() {
+      const field = document.getElementById("password");
+      field.type = field.type === "password" ? "text" : "password";
+    }
+
+    function copyPassword() {
+      const field = document.getElementById("password");
+      navigator.clipboard.writeText(field.value);
+      alert("Password copied!");
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("blue");
+    }
+  </script>
+
+</body>
+</html>
